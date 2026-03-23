@@ -27,6 +27,9 @@ const ExtensionMap& GetInstanceExtensionsMap() {
         {ExtensionNumber::EXT_headless_surface, VK_EXT_HEADLESS_SURFACE_SPEC_VERSION},
         {ExtensionNumber::EXT_application_parameters, VK_EXT_APPLICATION_PARAMETERS_SPEC_VERSION},
         {ExtensionNumber::EXT_layer_settings, VK_EXT_LAYER_SETTINGS_SPEC_VERSION},
+#ifdef __APPLE__
+        {ExtensionNumber::EXT_metal_surface, VK_EXT_METAL_SURFACE_SPEC_VERSION},
+#endif  // __APPLE__
     };
     return ext_map;
 }
@@ -193,7 +196,9 @@ ExtensionNumber GetExtensionNumber(const char* extension_name) {
 #ifdef VK_USE_PLATFORM_SCREEN_QNX
         {"VK_QNX_external_memory_screen_buffer", ExtensionNumber::QNX_external_memory_screen_buffer},
 #endif  // VK_USE_PLATFORM_SCREEN_QNX
-
+#ifdef __APPLE__
+        {"VK_EXT_metal_surface", ExtensionNumber::EXT_metal_surface},
+#endif  // __APPLE__
     };
     const auto it = ext_map.find(extension_name);
     if (it != ext_map.cend()) {
@@ -438,6 +443,11 @@ const char* GetExtensionName(ExtensionNumber extension_number) {
             return "VK_QNX_external_memory_screen_buffer";
             break;
 #endif  // VK_USE_PLATFORM_SCREEN_QNX
+#ifdef __APPLE__
+        case ExtensionNumber::EXT_metal_surface:
+            return "VK_EXT_metal_surface";
+            break;
+#endif  // __APPLE__
         default:
             return nullptr;
     }

@@ -101,7 +101,10 @@ enum class ExtensionNumber {
 #ifdef VK_USE_PLATFORM_SCREEN_QNX
     QNX_external_memory_screen_buffer = 74,
 #endif  // VK_USE_PLATFORM_SCREEN_QNX
-    unknown = 75
+    unknown = 75,
+#ifdef __APPLE__
+    EXT_metal_surface = 76,  /* macOS display — not in VulkanSC spec but required for GLFW */
+#endif  // __APPLE__
 };
 
 using ExtensionMap = std::unordered_map<ExtensionNumber, uint32_t>;

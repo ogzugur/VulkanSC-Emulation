@@ -1249,6 +1249,13 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateHeadlessSurfaceEXT(VkInstance instance, c
     return vksc::Instance::FromHandle(instance)->CreateHeadlessSurfaceEXT(pCreateInfo, pAllocator, pSurface);
 }
 
+#ifdef __APPLE__
+VKAPI_ATTR VkResult VKAPI_CALL vkCreateMetalSurfaceEXT(VkInstance instance, const VkMetalSurfaceCreateInfoEXT* pCreateInfo,
+                                                       const VkAllocationCallbacks* pAllocator, VkSurfaceKHR* pSurface) {
+    return vksc::Instance::FromHandle(instance)->CreateMetalSurfaceEXT(pCreateInfo, pAllocator, pSurface);
+}
+#endif  // __APPLE__
+
 VKAPI_ATTR void VKAPI_CALL vkCmdSetLineStippleEXT(VkCommandBuffer commandBuffer, uint32_t lineStippleFactor,
                                                   uint16_t lineStipplePattern) {
     return vksc::CommandBuffer::FromHandle(commandBuffer)->CmdSetLineStippleEXT(lineStippleFactor, lineStipplePattern);
@@ -1425,6 +1432,27 @@ VKAPI_ATTR VkResult VKAPI_CALL vkGetScreenBufferPropertiesQNX(VkDevice device, c
 }
 
 #endif  // VK_USE_PLATFORM_SCREEN_QNX
+
+// Sparse image functions are removed from VulkanSC but required by the standard Vulkan
+// loader when used as a regular Vulkan ICD on macOS (no VulkanSC loader available).
+// These stubs report zero sparse resources, which is valid for a non-sparse device.
+#ifdef __APPLE__
+VKAPI_ATTR void VKAPI_CALL vkGetPhysicalDeviceSparseImageFormatProperties(
+    VkPhysicalDevice physicalDevice, VkFormat format, VkImageType type, VkSampleCountFlagBits samples,
+    VkImageUsageFlags usage, VkImageTiling tiling, uint32_t* pPropertyCount,
+    VkSparseImageFormatProperties* pProperties) {
+    (void)physicalDevice; (void)format; (void)type; (void)samples;
+    (void)usage; (void)tiling; (void)pProperties;
+    *pPropertyCount = 0;
+}
+
+VKAPI_ATTR void VKAPI_CALL vkGetPhysicalDeviceSparseImageFormatProperties2(
+    VkPhysicalDevice physicalDevice, const VkPhysicalDeviceSparseImageFormatInfo2* pFormatInfo,
+    uint32_t* pPropertyCount, VkSparseImageFormatProperties2* pProperties) {
+    (void)physicalDevice; (void)pFormatInfo; (void)pProperties;
+    *pPropertyCount = 0;
+}
+#endif  // __APPLE__
 
 }  // extern "C"
 

@@ -241,7 +241,14 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateInstance(const VkInstanceCreateInfo* pCre
     VkApplicationInfo vk_app_info;
     if (pCreateInfo->pApplicationInfo != nullptr) {
         if (pCreateInfo->pApplicationInfo->apiVersion != 0 &&
-            VK_API_VERSION_VARIANT(pCreateInfo->pApplicationInfo->apiVersion) != VKSC_API_VARIANT) {
+            VK_API_VERSION_VARIANT(pCreateInfo->pApplicationInfo->apiVersion) != VKSC_API_VARIANT
+#ifdef __APPLE__
+            // The standard Vulkan loader (used on macOS because there is no VulkanSC loader)
+            // strips the API variant bits from apiVersion before forwarding to the ICD.
+            // Accept variant=0 on macOS so the emulation stack works through the regular loader.
+            && VK_API_VERSION_VARIANT(pCreateInfo->pApplicationInfo->apiVersion) != 0
+#endif
+           ) {
             // Unsupported API variant
             return VK_ERROR_INCOMPATIBLE_DRIVER;
         }

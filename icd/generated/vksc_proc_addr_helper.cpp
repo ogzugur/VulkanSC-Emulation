@@ -41,6 +41,10 @@ const std::unordered_map<std::string, ProcAddrInfo>& GetInstanceProcAddrMap() {
          {(PFN_vkVoidFunction)vkSubmitDebugUtilsMessageEXT, {GetExtensionNumber("VK_EXT_debug_utils")}}},
         {"vkCreateHeadlessSurfaceEXT",
          {(PFN_vkVoidFunction)vkCreateHeadlessSurfaceEXT, {GetExtensionNumber("VK_EXT_headless_surface")}}},
+#ifdef __APPLE__
+        {"vkCreateMetalSurfaceEXT",
+         {(PFN_vkVoidFunction)vkCreateMetalSurfaceEXT, {GetExtensionNumber("VK_EXT_metal_surface")}}},
+#endif  // __APPLE__
     };
     return proc_addr_map;
 }
@@ -134,6 +138,14 @@ const std::unordered_map<std::string, ProcAddrInfo>& GetPhysicalDeviceProcAddrMa
         {"vkGetPhysicalDeviceSciBufAttributesNV",
          {(PFN_vkVoidFunction)vkGetPhysicalDeviceSciBufAttributesNV, {GetExtensionNumber("VK_NV_external_memory_sci_buf")}}},
 #endif  // VK_USE_PLATFORM_SCI
+#ifdef __APPLE__
+        // Sparse image functions are removed from VulkanSC but required by the standard
+        // Vulkan loader on macOS (no VulkanSC loader available).
+        {"vkGetPhysicalDeviceSparseImageFormatProperties",
+         {(PFN_vkVoidFunction)vkGetPhysicalDeviceSparseImageFormatProperties, {}}},
+        {"vkGetPhysicalDeviceSparseImageFormatProperties2",
+         {(PFN_vkVoidFunction)vkGetPhysicalDeviceSparseImageFormatProperties2, {}}},
+#endif  // __APPLE__
     };
     return proc_addr_map;
 }
